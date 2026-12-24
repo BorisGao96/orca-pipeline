@@ -25,13 +25,20 @@ export function paired(workspace: Workspace) {
 export class PairedProjects {
   readonly projects = new Map<string, Workspace[]>()
 
-  constructor(private readonly client: Pick<OrcaClient, 'call'>) {}
+  constructor(private readonly client: Pick<OrcaClient, 'call'>, private readonly log?: (text: string) => void) {}
 
   async hosts(): Promise<Host[]> {
-    const { hosts } = await this.client.call(['host', 'list'])
-    return (Array.isArray(hosts) ? hosts : [])
-      .filter(host => host.kind === 'environment')
-      .map(({ id, name }) => ({ id, name }))
+    const result = await this.client.call(['host', 'list'])
+    const rows = Array.isArray(result.hosts) ? result.hosts : []
+    const available = rows.filter(host => host.kind === 'environment')
+    this.log?.(`Agent Pipeline [host.list] ${JSON.stringify({
+      resultKeys: Object.keys(result),
+      hostsType: Array.isArray(result.hosts) ? 'array' : typeof result.hosts,
+      received: rows.length,
+      accepted: available.length,
+      hosts: rows.map(host => ({ id: host.id, name: host.name, kind: host.kind }))
+    })}`)
+    return available.map(({ id, name }) => ({ id, name }))
   }
 
   async select(id: string): Promise<Workspace[]> {

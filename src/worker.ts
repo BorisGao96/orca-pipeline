@@ -66,7 +66,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   const isBlocked = (id?: string) => !!recoveryWarning && (!affectedRuns || !id || affectedRuns.has(id))
   let recovering = true
   const client = new OrcaClient(undefined, undefined, new StorageMutationJournal(orca.storage))
-  const remote = new PairedProjects(client)
+  const remote = new PairedProjects(client, text => orca.log(text))
   const terminalBridge = new TerminalRunBridge(undefined, undefined, remote)
   const beadsFor = (workspacePath: string) => new BeadsClient(workspacePath, undefined, beadsExecutable)
   const save = async (run: PipelineRun) => {
@@ -147,7 +147,20 @@ export default function activate(orca: OrcaWorkerApi): void {
     const visibleRuns = runHistory.filter(run => !selected || run.workspaceId === selected.id || run.sourceWorkspaceId === selected.id)
     const agents = await discoverAgents(() => orca.host.call('agents.list'), () => client.call(['account', 'list'], 5000))
     const [projects, repos] = await Promise.all([client.call(['project', 'list']).catch(() => ({})), client.call(['repo', 'list']).catch(() => ({}))])
-    const hosts = await remote.hosts().catch(() => [])
+    let hosts: Awaited<ReturnType<PairedProjects['hosts']>> = []
+    try {
+      hosts = await remote.hosts()
+    } catch (error) {
+      orca.log(`Agent Pipeline [host.list] failed: ${message(error)}`)
+    }
+    orca.log(`Agent Pipeline [dashboard.get] ${JSON.stringify({
+      requestedHost: host ?? null,
+      workspaceId: workspaceId ?? null,
+      hostsCount: hosts.length,
+      hosts,
+      workspacesCount: available.length,
+      remoteWorkspacesCount: available.filter(paired).length
+    })}`)
     const base = { hosts, ...readModelCatalog(), projects: projectOptions(projects, repos, available), agents,
       plans: planner.list().filter(plan => !plan.workspaceId || plan.workspaceId === selected?.id),
       beads, beadsError, beadsEnabled, recoveryWarning: selected && paired(selected) ? undefined : recoveryWarning, recoveryRunIds: affectedRuns ? [...affectedRuns] : undefined,
