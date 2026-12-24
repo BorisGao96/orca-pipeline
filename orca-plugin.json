@@ -29,11 +29,13 @@
         "default": "en",
         "enum": [
           "en",
-          "ru"
+          "ru",
+          "zh-CN"
         ],
         "enumLabels": [
           "English",
-          "Русский"
+          "Русский",
+          "简体中文"
         ]
       },
       {
