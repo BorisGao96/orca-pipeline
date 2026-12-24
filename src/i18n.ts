@@ -1048,6 +1048,7 @@ const chinese: Partial<Record<keyof typeof russian, string>> = {
   "Connect {0}": "连接 {0}",
   "Select the next step’s input to connect it to “{0}”": "选择下一步骤的输入端口，将其连接到“{0}”",
   "YAML updated. Changes are syncing to the Orca document.": "YAML 已更新。正在将更改同步到 Orca 文档。",
+  "Read from top to bottom. Steps in the same stage can run in parallel. Each waits only for its own predecessors.": "从上到下阅读。同一阶段中的步骤可以并行运行。每个步骤只等待自己的前置步骤。",
 }
 
 export type Message = keyof typeof russian
