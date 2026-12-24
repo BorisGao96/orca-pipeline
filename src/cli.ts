@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { win32 } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import type { ScenarioStep, Workspace, PipelineRun, PipelineTask, WorkerQuestion, UserMessage, MessageReceipt } from './types'
 import { MemoryMutationJournal, type MutationJournal, type MutationRecord } from './mutations'
@@ -52,9 +53,12 @@ function errorMessage(value: unknown, fallback: string): string {
   return typeof error.message === 'string' ? error.message : typeof record(root.result).lastError === 'string' ? record(root.result).lastError as string : fallback
 }
 
-export function resolveOrcaExecutable(platform = process.platform, environment = process.env): string {
+export function resolveOrcaExecutable(platform = process.platform, environment = process.env, hostExecutable = process.execPath): string {
   if (environment.ORCA_CLI_COMMAND) return environment.ORCA_CLI_COMMAND
   if (environment.ORCA_DEV_REPO_ROOT) return 'orca-dev'
+  if (platform === 'win32' && win32.basename(hostExecutable).toLowerCase() === 'orca.exe') {
+    return win32.join(win32.dirname(hostExecutable), 'resources', 'bin', 'orca.exe')
+  }
   return platform === 'linux' ? 'orca-ide' : 'orca'
 }
 
