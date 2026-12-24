@@ -68,8 +68,9 @@ test('localized templates have equivalent dependency graphs and acceptance comma
     assert.notEqual(plans[0].objective, plans[1].objective)
     const edges = (plan: typeof plans[number]) => plan.steps.map(step => [step.id, step.needs, step.agent, step.acceptance])
     assert.deepEqual(edges(plans[0]), edges(plans[1]))
+    assert.deepEqual(edges(plans[0]), edges(plans[2]))
   }
-  assert.equal(translate('en', 'After: {0}', 'Шаг assert.equal(translate('en', 'After: {0}', 'Шаг $& {1}'), 'After: Шаг $& {1}') {1}'), 'After: Шаг assert.equal(translate('en', 'After: {0}', 'Шаг $& {1}'), 'After: Шаг $& {1}') {1}')
+  assert.equal(translate('en', 'After: {0}', 'Шаг $& {1}'), 'After: Шаг $& {1}')
   assert.equal(translate('zh-CN', 'After: {0}', '实现'), '依赖：实现')
   assert.equal(diagnosticText('en', 'steps: цикл зависимостей через a'), 'steps: dependency cycle through a')
   assert.equal(diagnosticText('en', 'Проверяю журнал запуска и фактических исполнителей.'), 'Checking the launch journal against active agent sessions.')
