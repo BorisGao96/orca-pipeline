@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { extractText, OrcaClient, workspaceSelector, type CommandResult } from './cli'
+import { extractText, OrcaClient, resolveOrcaExecutable, workspaceSelector, type CommandResult } from './cli'
 import { parseScenario } from './scenario'
 
 const scenario = parseScenario(`name: test
@@ -48,6 +48,17 @@ test('surfaces structured Orca errors', async () => {
     stderr: ''
   }))
   await assert.rejects(() => client.listTasks('run_1'), /task_not_startable/)
+})
+
+test('resolves the bundled Windows CLI when running inside Orca Electron', () => {
+  const executable = 'C:\\Users\\Administrator\\AppData\\Local\\Programs\\orca\\Orca.exe'
+  assert.equal(
+    resolveOrcaExecutable('win32', {}, executable),
+    'C:\\Users\\Administrator\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
+  )
+  assert.equal(resolveOrcaExecutable('win32', { ORCA_CLI_COMMAND: 'custom-orca' }, executable), 'custom-orca')
+  assert.equal(resolveOrcaExecutable('win32', { ORCA_DEV_REPO_ROOT: 'C:\\dev\\orca' }, executable), 'orca-dev')
+  assert.equal(resolveOrcaExecutable('win32', {}, 'C:\\node\\node.exe'), 'orca')
 })
 
 test('uses exact workspace selectors instead of ambiguous paths', () => {
