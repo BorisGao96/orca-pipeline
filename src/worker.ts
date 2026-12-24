@@ -10,7 +10,7 @@ import { projectOptions } from './projects'
 import type { OrcaWorkerApi } from 'orca/worker'
 import { ArtifactStore } from './artifacts'
 import { BeadsClient } from './beads'
-import { OrcaClient } from './cli'
+import { OrcaClient, resolveOrcaExecutable } from './cli'
 import { Coordinator, assertRunVersions } from './coordinator'
 import { readModelCatalog } from './model-catalog'
 import { discoverAgents } from './agents'
@@ -148,6 +148,16 @@ export default function activate(orca: OrcaWorkerApi): void {
     const agents = await discoverAgents(() => orca.host.call('agents.list'), () => client.call(['account', 'list'], 5000))
     const [projects, repos] = await Promise.all([client.call(['project', 'list']).catch(() => ({})), client.call(['repo', 'list']).catch(() => ({}))])
     let hosts: Awaited<ReturnType<PairedProjects['hosts']>> = []
+    const pathEntries = (process.env.PATH ?? '').split(isAbsolute('.') ? ';' : ':')
+    orca.log(`Agent Pipeline [host.list.runtime] ${JSON.stringify({
+      execPath: process.execPath,
+      cwd: process.cwd(),
+      platform: process.platform,
+      executable: resolveOrcaExecutable(),
+      orcaCliCommand: process.env.ORCA_CLI_COMMAND ?? null,
+      orcaDevRepoRoot: process.env.ORCA_DEV_REPO_ROOT ?? null,
+      pathEntries: pathEntries.filter(entry => /orca/i.test(entry))
+    })}`)
     try {
       hosts = await remote.hosts()
     } catch (error) {
