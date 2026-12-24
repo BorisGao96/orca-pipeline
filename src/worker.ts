@@ -148,7 +148,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const agents = await discoverAgents(() => orca.host.call('agents.list'), () => client.call(['account', 'list'], 5000))
     const [projects, repos] = await Promise.all([client.call(['project', 'list']).catch(() => ({})), client.call(['repo', 'list']).catch(() => ({}))])
     let hosts: Awaited<ReturnType<PairedProjects['hosts']>> = []
-    const pathEntries = (process.env.PATH ?? '').split(isAbsolute('.') ? ';' : ':')
+    const pathEntries = (process.env.PATH ?? '').split(process.platform === 'win32' ? ';' : ':')
     orca.log(`Agent Pipeline [host.list.runtime] ${JSON.stringify({
       execPath: process.execPath,
       cwd: process.cwd(),
