@@ -1909,8 +1909,8 @@ export default function Panel() {
     <Stack gap="md">
       <Row justify="between" align="center" wrap>
         <Heading>Agent Pipeline</Heading>
-        <Select label="English / Русский" value={read(language)}
-          options={[{ value: 'en', label: 'English' }, { value: 'ru', label: 'Русский' }]}
+        <Select label="Language / 语言" value={read(language)}
+          options={[{ value: 'en', label: 'English' }, { value: 'ru', label: 'Русский' }, { value: 'zh-CN', label: '简体中文' }]}
           onChange={value => action(async () => {
             const next = languageOf(value)
             await settings.set('interfaceLanguage', next)

@@ -63,7 +63,7 @@ Install the matching Pipeline CLI in the paired host's terminal PATH and registe
 
 Use the run selector at the top to return to another project’s history. Saved runs keep their original parameters. **New run** opens an editable draft. If a launch is unconfirmed, **Diagnose and continue** checks the launch journal and existing agent sessions.
 
-The interface starts in English. Choose **Русский** in **English / Русский** at the top of the panel. Orca saves the preference for the panel and graph editor. Your YAML, step titles, agent replies and command output keep their original text.
+The interface starts in English. Choose **Русский** or **简体中文** in the language selector at the top of the panel. Orca saves the preference for the panel and graph editor. Your YAML, step titles, agent replies and command output keep their original text.
 
 ## Reuse, rehearse and review
 
